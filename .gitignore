@@ -1,0 +1,4 @@
+# list all the directories that you don't want in the repository(big files) also checkpoints
+data/
+checkpoint/
+__pycache__/
