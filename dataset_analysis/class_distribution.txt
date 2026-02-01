@@ -1,0 +1,11 @@
+class_id,Class Name,Count
+6,frog,5000
+9,truck,5000
+4,deer,5000
+1,automobile,5000
+2,bird,5000
+7,horse,5000
+8,ship,5000
+3,cat,5000
+5,dog,5000
+0,airplane,5000

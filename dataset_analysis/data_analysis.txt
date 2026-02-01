@@ -1,0 +1,28 @@
+{
+    "Dataset": "CIFAR-10",
+    "Training Samples": 50000,
+    "Test Samples": 10000,
+    "Number of Classes": 10,
+    "Class Names": [
+        "airplane",
+        "automobile",
+        "bird",
+        "cat",
+        "deer",
+        "dog",
+        "frog",
+        "horse",
+        "ship",
+        "truck"
+    ],
+    "Mean": [
+        0.49139952659606934,
+        0.48215845227241516,
+        0.44653093814849854
+    ],
+    "Std": [
+        0.20230092108249664,
+        0.1994127780199051,
+        0.20096157491207123
+    ]
+}
