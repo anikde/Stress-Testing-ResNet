@@ -39,7 +39,7 @@ def main():
         engine.best_acc = checkpoint['acc']
         start_epoch = checkpoint['epoch']
 
-    # 4. Run Loop → max 50 epochs (assignment ke hisaab se)
+    # 4. Run Loop → max 50 epochs (according to assignment)
     for epoch in range(start_epoch, start_epoch + 50):
         engine.train(epoch, trainloader)
         engine.test(epoch, testloader)
