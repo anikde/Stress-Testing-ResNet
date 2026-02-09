@@ -3,6 +3,7 @@ import torch.nn as nn
 import torch.optim as optim
 import os
 from utils import progress_bar
+from visualization import Visualizer   # Nilesh added
 
 class CIFAR10Engine:
     def __init__(self, net, device, lr=0.1):
@@ -10,8 +11,11 @@ class CIFAR10Engine:
         self.device = device
         self.criterion = nn.CrossEntropyLoss()
         self.optimizer = optim.SGD(self.net.parameters(), lr=lr, momentum=0.9, weight_decay=5e-4)
-        self.scheduler = torch.optim.lr_scheduler.CosineAnnealingLR(self.optimizer, T_max=200)
+        self.scheduler = torch.optim.lr_scheduler.CosineAnnealingLR(self.optimizer, T_max=50)
         self.best_acc = 0
+
+        # ----------------- Nilesh: Visualization -----------------
+        self.visualizer = Visualizer()
 
     def train(self, epoch, trainloader):
         print(f'\nEpoch: {epoch}')
@@ -33,6 +37,10 @@ class CIFAR10Engine:
             progress_bar(batch_idx, len(trainloader), 'Loss: %.3f | Acc: %.3f%% (%d/%d)'
                          % (train_loss/(batch_idx+1), 100.*correct/total, correct, total))
 
+        avg_loss = train_loss / len(trainloader)
+        avg_acc = 100. * correct / total
+        self.visualizer.update(avg_loss, avg_acc, None, None)   # test baad mein update hoga
+
     def test(self, epoch, testloader):
         self.net.eval()
         test_loss, correct, total = 0, 0, 0
@@ -50,11 +58,14 @@ class CIFAR10Engine:
                 progress_bar(batch_idx, len(testloader), 'Loss: %.3f | Acc: %.3f%% (%d/%d)'
                              % (test_loss/(batch_idx+1), 100.*correct/total, correct, total))
 
+        avg_loss = test_loss / len(testloader)
+        avg_acc = 100. * correct / total
+        self.visualizer.update(None, None, avg_loss, avg_acc)   # ab dono update
+
         # Save checkpoint
-        acc = 100.*correct/total
-        if acc > self.best_acc:
+        if avg_acc > self.best_acc:
             print('Saving..')
-            state = {'net': self.net.state_dict(), 'acc': acc, 'epoch': epoch}
+            state = {'net': self.net.state_dict(), 'acc': avg_acc, 'epoch': epoch}
             if not os.path.isdir('checkpoint'): os.mkdir('checkpoint')
             torch.save(state, './checkpoint/ckpt.pth')
-            self.best_acc = acc
+            self.best_acc = avg_acc
