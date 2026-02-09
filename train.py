@@ -39,7 +39,7 @@ class CIFAR10Engine:
 
         avg_loss = train_loss / len(trainloader)
         avg_acc = 100. * correct / total
-        self.visualizer.update(avg_loss, avg_acc, None, None)   # test baad mein update hoga
+        self.visualizer.update(avg_loss, avg_acc, None, None)   
 
     def test(self, epoch, testloader):
         self.net.eval()
@@ -60,7 +60,7 @@ class CIFAR10Engine:
 
         avg_loss = test_loss / len(testloader)
         avg_acc = 100. * correct / total
-        self.visualizer.update(None, None, avg_loss, avg_acc)   # ab dono update
+        self.visualizer.update(None, None, avg_loss, avg_acc)   
 
         # Save checkpoint
         if avg_acc > self.best_acc:
