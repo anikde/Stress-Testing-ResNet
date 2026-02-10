@@ -49,7 +49,7 @@ TOTAL_BAR_LENGTH = 65.
 last_time = time.time()
 begin_time = last_time
 def progress_bar(current, total, msg=None):
-    
+
     percent = 100. * (current + 1) / total
     # The \r at the start keeps the output on one line during the epoch
     sys.stdout.write(f'\rProgress: [{current+1}/{total}] {percent:.1f}% | {msg if msg else ""}')
@@ -91,3 +91,35 @@ def format_time(seconds):
     if f == '':
         f = '0ms'
     return f
+
+
+
+class EarlyStopping:
+    def __init__(self, patience=5, min_delta=0, mode='max'):
+        """
+        patience: How many epochs to wait before stopping after last improvement.
+        min_delta: Minimum change to qualify as an improvement.
+        mode: 'max' for accuracy, 'min' for loss.
+        """
+        self.patience = patience
+        self.min_delta = min_delta
+        self.mode = mode
+        self.counter = 0
+        self.best_score = None
+        self.early_stop = False
+
+    def __call__(self, current_score):
+        if self.best_score is None:
+            self.best_score = current_score
+        elif self.is_improvement(current_score):
+            self.best_score = current_score
+            self.counter = 0
+        else:
+            self.counter += 1
+            if self.counter >= self.patience:
+                self.early_stop = True
+
+    def is_improvement(self, current):
+        if self.mode == 'max':
+            return current > self.best_score + self.min_delta
+        return current < self.best_score - self.min_delta

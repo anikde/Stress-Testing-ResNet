@@ -69,3 +69,5 @@ class CIFAR10Engine:
             if not os.path.isdir('checkpoint'): os.mkdir('checkpoint')
             torch.save(state, './checkpoint/ckpt.pth')
             self.best_acc = avg_acc
+
+        return avg_loss, avg_acc
