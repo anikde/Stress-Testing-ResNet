@@ -25,7 +25,7 @@ def main():
     trainloader, testloader = data_module.get_loaders()
 
     # 2. Build Model
-    model_module = CIFARModel(device=device)
+    model_module = CIFARModel(model_type='resnet18', device=device)
     net = model_module.get_model()
 
     # 3. Initialize Engine
