@@ -27,11 +27,11 @@ class CIFARModel:
         self.device = device
         if model_type == 'resnet18':
             self.net = ResNet18()
-        if model_type == 'resnet34':
+        elif model_type == 'resnet34':
             self.net = ResNet34()
-        if model_type == 'resnet50':
+        elif model_type == 'resnet50':
             self.net = ResNet50()
-        if model_type == 'resnet152':
+        elif model_type == 'resnet152':
             self.net = ResNet152()
         elif model_type == 'resnet101':
             self.net = ResNet101()
