@@ -1,10 +1,16 @@
 import torch
 import argparse
 import numpy as np
+import copy
+
 from data import CIFAR10Data
 from model import CIFARModel
 from train import CIFAR10Engine
-from failure_analysis import run_failure_analysis   # Nilesh added
+
+from failure_analysis import run_failure_analysis          # Nilesh added
+from evaluation import quick_evaluate                      # Nilesh added
+from constraint import ConstraintModifier, ConstraintComparator  # Nilesh added
+
 
 def main():
     parser = argparse.ArgumentParser(description='PyTorch CIFAR10 Training - Nilesh')
@@ -19,7 +25,8 @@ def main():
     # ------------------------------------------------------
 
     device = 'cuda' if torch.cuda.is_available() else 'cpu'
-    
+    print(f"Using device: {device}")
+
     # 1. Prepare Data
     data_module = CIFAR10Data()
     trainloader, testloader = data_module.get_loaders()
@@ -39,7 +46,7 @@ def main():
         engine.best_acc = checkpoint['acc']
         start_epoch = checkpoint['epoch']
 
-    # 4. Run Loop → max 50 epochs (assignment ke hisaab se)
+    # 4. Training Loop → MAX 50 epochs (assignment constraint)
     for epoch in range(start_epoch, start_epoch + 50):
         engine.train(epoch, trainloader)
         engine.test(epoch, testloader)
@@ -47,11 +54,48 @@ def main():
 
     # ----------------- Nilesh: Visualization -----------------
     engine.visualizer.plot()
-    print("Training curves saved in results/ folder (by Nilesh)")
+    print(" Training curves saved in results/ folder (by Nilesh)")
+
+    # ----------------- Nilesh: Baseline Evaluation -----------------
+    print("\n Running baseline evaluation on test set (by Nilesh)...")
+    quick_evaluate(net, testloader, device)
 
     # ----------------- Nilesh: Failure Cases + Grad-CAM -----------------
     run_failure_analysis(net, testloader, device, data_module)
-    print("Failure cases + Grad-CAM saved in results/failures/ (by Nilesh)")
+    print(" Failure cases + Grad-CAM saved in results/failures/ (by Nilesh)")
+
+    # ================= CONSTRAINED IMPROVEMENT =================
+    # EXACTLY ONE modification: Dropout
+    print("\n Applying constrained improvement: Dropout (p=0.3)")
+
+    baseline_model = copy.deepcopy(net)
+
+    improved_model = ConstraintModifier.add_dropout(
+        baseline_model,
+        dropout_rate=0.3,
+        target_layer='before_classifier'
+    )
+    improved_model = improved_model.to(device)
+
+    # ----------------- Nilesh: Baseline vs Improved Comparison -----------------
+    print("\n Comparing baseline vs constrained model (by Nilesh)...")
+
+    comparator = ConstraintComparator(
+        baseline_model,
+        improved_model,
+        device
+    )
+
+    comparison = comparator.compare_on_testset(testloader)
+
+    comparator.save_comparison(
+        comparison,
+        ['plane', 'car', 'bird', 'cat', 'deer',
+         'dog', 'frog', 'horse', 'ship', 'truck']
+    )
+
+    print("\n All experiments completed successfully ✔")
+
 
 if __name__ == '__main__':
     main()
