@@ -1,31 +1,32 @@
 ======================================================================
-CONSTRAINED IMPROVEMENT COMPARISON
+CONSTRAINED IMPROVEMENT — COMPARISON REPORT
 ======================================================================
 
-MODIFICATION: Single Dropout Layer (p=0.3)
+MODIFICATION (single change only):
+  Dropout (p=0.3) inserted before the final Linear layer
 
 OVERALL ACCURACY:
-  Baseline:  68.24%
-  Improved:  68.24%
-  Change:    +0.00%
+  Baseline : 94.18%
+  Improved : 94.02%
+  Change   : -0.16%
 
-PER-CLASS COMPARISON:
-Class        Baseline   Improved   Change
-----------------------------------------------------------------------
-plane         69.70%    69.70%    +0.00%
-car           86.20%    86.20%    +0.00%
-bird          55.80%    55.80%    +0.00%
-cat           41.10%    41.10%    +0.00%
-deer          60.40%    60.40%    +0.00%
-dog           59.00%    59.00%    +0.00%
-frog          78.30%    78.30%    +0.00%
-horse         72.90%    72.90%    +0.00%
-ship          79.50%    79.50%    +0.00%
-truck         79.50%    79.50%    +0.00%
+PER-CLASS:
+  Class          Baseline   Improved     Change
+  --------------------------------------------------
+  plane           93.90%     95.20%     +1.30%
+  car             97.60%     98.20%     +0.60%
+  bird            91.90%     92.60%     +0.70%
+  cat             88.10%     86.30%     -1.80%
+  deer            96.30%     95.20%     -1.10%
+  dog             90.10%     91.00%     +0.90%
+  frog            96.40%     95.60%     -0.80%
+  horse           95.60%     95.20%     -0.40%
+  ship            96.70%     96.00%     -0.70%
+  truck           95.20%     94.90%     -0.30%
 
-======================================================================
 ANALYSIS:
-----------------------------------------------------------------------
-→ Minimal impact on overall accuracy
+  - Trade-off observed: accuracy dropped slightly.
+    Possible reasons: dropout rate too high, or the
+    baseline was already well-regularised.
 
 ======================================================================
