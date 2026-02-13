@@ -49,15 +49,46 @@ TOTAL_BAR_LENGTH = 65.
 last_time = time.time()
 begin_time = last_time
 def progress_bar(current, total, msg=None):
+    global last_time, begin_time
+    if current == 0:
+        begin_time = time.time()  # Reset for new bar.
 
-    percent = 100. * (current + 1) / total
-    # The \r at the start keeps the output on one line during the epoch
-    sys.stdout.write(f'\rProgress: [{current+1}/{total}] {percent:.1f}% | {msg if msg else ""}')
-    
-    # When the epoch is done, move to a new line
-    if current + 1 == total:
+    cur_len = int(TOTAL_BAR_LENGTH*current/total)
+    rest_len = int(TOTAL_BAR_LENGTH - cur_len) - 1
+
+    sys.stdout.write(' [')
+    for i in range(cur_len):
+        sys.stdout.write('=')
+    sys.stdout.write('>')
+    for i in range(rest_len):
+        sys.stdout.write('.')
+    sys.stdout.write(']')
+
+    cur_time = time.time()
+    step_time = cur_time - last_time
+    last_time = cur_time
+    tot_time = cur_time - begin_time
+
+    L = []
+    L.append('  Step: %s' % format_time(step_time))
+    L.append(' | Tot: %s' % format_time(tot_time))
+    if msg:
+        L.append(' | ' + msg)
+
+    msg = ''.join(L)
+    sys.stdout.write(msg)
+    for i in range(term_width-int(TOTAL_BAR_LENGTH)-len(msg)-3):
+        sys.stdout.write(' ')
+
+    # Go back to the center of the bar.
+    for i in range(term_width-int(TOTAL_BAR_LENGTH/2)+2):
+        sys.stdout.write('\b')
+    sys.stdout.write(' %d/%d ' % (current+1, total))
+
+    if current < total-1:
+        sys.stdout.write('\r')
+    else:
         sys.stdout.write('\n')
-    
     sys.stdout.flush()
 
 def format_time(seconds):
@@ -91,35 +122,3 @@ def format_time(seconds):
     if f == '':
         f = '0ms'
     return f
-
-
-
-class EarlyStopping:
-    def __init__(self, patience=5, min_delta=0, mode='max'):
-        """
-        patience: How many epochs to wait before stopping after last improvement.
-        min_delta: Minimum change to qualify as an improvement.
-        mode: 'max' for accuracy, 'min' for loss.
-        """
-        self.patience = patience
-        self.min_delta = min_delta
-        self.mode = mode
-        self.counter = 0
-        self.best_score = None
-        self.early_stop = False
-
-    def __call__(self, current_score):
-        if self.best_score is None:
-            self.best_score = current_score
-        elif self.is_improvement(current_score):
-            self.best_score = current_score
-            self.counter = 0
-        else:
-            self.counter += 1
-            if self.counter >= self.patience:
-                self.early_stop = True
-
-    def is_improvement(self, current):
-        if self.mode == 'max':
-            return current > self.best_score + self.min_delta
-        return current < self.best_score - self.min_delta
