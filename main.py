@@ -1,68 +1,168 @@
 import torch
 import argparse
 import numpy as np
-from data import CIFAR10Data
-from model import CIFARModel
-from train import CIFAR10Engine
-from failure_analysis import run_failure_analysis   # Nilesh added
-from utils import EarlyStopping 
+import os
+
+from data                    import CIFAR10Data
+from model                   import CIFARModel
+from train                   import CIFAR10Engine
+from evaluation              import quick_evaluate
+from failure_analysis        import run_failure_analysis
+from explainability_analysis import run_explainability_analysis
+from constraint              import ConstraintComparator
+
+
+SEED    = 42
+EPOCHS  = 50       
+CLASSES = ['plane', 'car', 'bird', 'cat', 'deer',
+           'dog',   'frog', 'horse', 'ship', 'truck']
+
+def set_seed(seed):
+    torch.manual_seed(seed)
+    np.random.seed(seed)
+    torch.cuda.manual_seed_all(seed)
+    torch.backends.cudnn.deterministic = True
+    torch.backends.cudnn.benchmark     = False
+
 
 def main():
-    parser = argparse.ArgumentParser(description='PyTorch CIFAR10 Training - Nilesh')
-    parser.add_argument('--lr', default=0.1, type=float, help='learning rate')
-    parser.add_argument('--resume', '-r', action='store_true', help='resume from checkpoint')
+    parser = argparse.ArgumentParser(description='CIFAR-10 CNN Stress-Testing')
+    parser.add_argument('--lr',     default=0.1,       type=float)
+    parser.add_argument('--model',  default='resnet18', type=str,
+                        choices=['resnet18', 'resnet34', 'resnet50', 'lenet'])
+    parser.add_argument('--resume', '-r', action='store_true',
+                        help='Resume baseline from checkpoint/ckpt_baseline.pth')
     args = parser.parse_args()
 
-    # ----------------- Nilesh: Fixed Seed -----------------
-    torch.manual_seed(42)
-    np.random.seed(42)
-    torch.cuda.manual_seed_all(42)
-    # ------------------------------------------------------
 
+    set_seed(SEED)
     device = 'cuda' if torch.cuda.is_available() else 'cpu'
-    
-    # 1. Prepare Data
+    os.makedirs('results',    exist_ok=True)
+    os.makedirs('checkpoint', exist_ok=True)
+
+    print(f"\n{'='*60}")
+    print(f"  CIFAR-10 CNN Stress-Testing")
+    print(f"  Model  : {args.model}")
+    print(f"  Seed   : {SEED}")
+    print(f"  Device : {device}")
+    print(f"{'='*60}\n")
+
     data_module = CIFAR10Data()
     trainloader, testloader = data_module.get_loaders()
 
-    # 2. Build Model
-    model_module = CIFARModel(model_type='lenet', device=device)
-    net = model_module.get_model()
+    print("=" * 60)
+    print(f"STEP 1 — Train Baseline ({args.model})")
+    print("=" * 60)
 
-    # print(net)
-    # 3. Initialize Engine
-    engine = CIFAR10Engine(net, device, lr=args.lr)
-    
-    # Initilize Early Stopping
-    early_stopper = EarlyStopping(patience=5, min_delta=0.1, mode='min')
+    baseline_module = CIFARModel(model_type=args.model, device=device,
+                                 use_dropout=False)
+    net = baseline_module.get_model()
+
+    engine = CIFAR10Engine(net, device, lr=args.lr, save_dir="results")
 
     start_epoch = 0
     if args.resume:
-        print('==> Resuming from checkpoint..')
-        checkpoint = torch.load('./checkpoint/ckpt.pth', map_location=device)
-        net.load_state_dict(checkpoint['net'])
-        engine.best_acc = checkpoint['acc']
-        start_epoch = checkpoint['epoch']
+        ckpt = torch.load('./checkpoint/ckpt_baseline.pth', map_location=device)
+        net.load_state_dict(ckpt['net'])
+        engine.best_acc = ckpt['acc']
+        start_epoch     = ckpt['epoch']
+        print(f"  Resumed from epoch {start_epoch}, best acc {engine.best_acc:.2f}%")
 
-    # 4. Run Loop → max 50 epochs (according to assignment)
-    for epoch in range(start_epoch, start_epoch + 50):
+    for epoch in range(start_epoch, start_epoch + EPOCHS):
         engine.train(epoch, trainloader)
-        avg_loss, avg_acc = engine.test(epoch, testloader)
+        engine.test(epoch, testloader, ckpt_name='ckpt_baseline.pth')
         engine.scheduler.step()
 
-        # Check for Early Stopping
-        early_stopper(avg_loss)  # Using validation loss for early stopping
-        if early_stopper.early_stop:
-            print(f"Early stopping triggered at epoch {epoch}. Best Val Loss: {early_stopper.best_score:.2f}")
-            break
-
-    # ----------------- Nilesh: Visualization -----------------
     engine.visualizer.plot()
-    print("Training curves saved in results/ folder (by Nilesh)")
+    engine.visualizer.save_metrics()
 
-    # ----------------- Nilesh: Failure Cases + Grad-CAM -----------------
-    # run_failure_analysis(net, testloader, device, data_module)
-    # print("Failure cases + Grad-CAM saved in results/failures/ (by Nilesh)")
+    print("\n" + "=" * 60)
+    print("STEP 2 — Evaluate Baseline")
+    print("=" * 60)
+    quick_evaluate(net, testloader, device, save_dir="results")
+
+    print("\n" + "=" * 60)
+    print("STEP 3 — Failure Case Discovery")
+    print("=" * 60)
+    failures = run_failure_analysis(
+        net, testloader, device, data_module,
+        save_dir="results/failures", num_failures=3
+    )
+
+    print("\n" + "=" * 60)
+    print("STEP 4 — Explainability Analysis")
+    print("  (Grad-CAM | Grad-CAM++ | Saliency Maps)")
+    print("=" * 60)
+
+    if failures:
+        run_explainability_analysis(
+            net, failures, data_module, device,
+            save_dir="results/explainability"
+        )
+    else:
+        print("  No failures found — explainability skipped.")
+
+    print("\n" + "=" * 60)
+    print("STEP 5 — Constrained Improvement (Dropout p=0.3)")
+    print("=" * 60)
+
+    set_seed(SEED)         
+
+    improved_module = CIFARModel(model_type=args.model, device=device,
+                                 use_dropout=True)
+    improved_net = improved_module.get_model()
+
+    improved_engine = CIFAR10Engine(improved_net, device, lr=args.lr,
+                                    save_dir="results/improved")
+
+    for epoch in range(EPOCHS):
+        improved_engine.train(epoch, trainloader)
+        improved_engine.test(epoch, testloader, ckpt_name='ckpt_improved.pth')
+        improved_engine.scheduler.step()
+
+    improved_engine.visualizer.plot()
+    improved_engine.visualizer.save_metrics()
+
+    if failures:
+        print("\n  Running explainability on improved model (same failures)...")
+        run_explainability_analysis(
+            improved_net, failures, data_module, device,
+            save_dir="results/explainability_improved"
+        )
+
+    print("\n" + "=" * 60)
+    print("STEP 6 — Compare Baseline vs Improved")
+    print("=" * 60)
+
+    comparator = ConstraintComparator(net, improved_net, device)
+    comparison = comparator.compare_on_testset(testloader, classes=CLASSES)
+    comparator.save_comparison(
+        comparison,
+        classes=CLASSES,
+        save_path="results/constraint_comparison.txt"
+    )
+
+    print("\n" + "=" * 60)
+    print("ALL EXPERIMENTS COMPLETE")
+    print("=" * 60)
+    print(f"  Seed                : {SEED}")
+    print(f"  Architecture        : {args.model}")
+    print(f"  Baseline best acc   : {engine.best_acc:.2f}%")
+    print(f"  Improved best acc   : {improved_engine.best_acc:.2f}%")
+    print(f"\n  Key output files:")
+    print(f"    results/loss_curve.png")
+    print(f"    results/accuracy_curve.png")
+    print(f"    results/evaluation.txt")
+    print(f"    results/confusion_matrix.png")
+    print(f"    results/per_class_accuracy.png")
+    print(f"    results/failures/              ← failure case images")
+    print(f"    results/explainability/        ← GradCAM / GradCAM++ / Saliency")
+    print(f"    results/explainability_improved/ ← same on improved model")
+    print(f"    results/constraint_comparison.txt")
+    print(f"    checkpoint/ckpt_baseline.pth")
+    print(f"    checkpoint/ckpt_improved.pth")
+    print("=" * 60)
+
 
 if __name__ == '__main__':
     main()
