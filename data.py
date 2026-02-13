@@ -5,8 +5,10 @@ import json
 from typing import Counter
 from pathlib import Path
 import torch
+
 import torchvision
 import torchvision.transforms as transforms
+from torch.utils.data import random_split
 
 class CIFAR10Data:
     def __init__(self, root='./data', batch_size_train=128, batch_size_test=100):
@@ -28,18 +30,29 @@ class CIFAR10Data:
             transforms.Normalize((0.4914, 0.4822, 0.4465), (0.2023, 0.1994, 0.2010)),
         ])
 
+
     def get_loaders(self):
         trainset = torchvision.datasets.CIFAR10(
             root=self.root, train=True, download=True, transform=self.transform_train)
+        
+        # Split trainset into train (45k) and validation (5k)
+        train_size = int(0.9 * len(trainset))
+        val_size = len(trainset) - train_size
+        train_subset, val_subset = random_split(trainset, [train_size, val_size], 
+                                                generator=torch.Generator().manual_seed(42))
+
         trainloader = torch.utils.data.DataLoader(
-            trainset, batch_size=self.batch_size_train, shuffle=True, num_workers=2)
+            train_subset, batch_size=self.batch_size_train, shuffle=True, num_workers=2)
+        
+        valloader = torch.utils.data.DataLoader(
+            val_subset, batch_size=self.batch_size_test, shuffle=False, num_workers=2)
 
         testset = torchvision.datasets.CIFAR10(
             root=self.root, train=False, download=True, transform=self.transform_test)
         testloader = torch.utils.data.DataLoader(
             testset, batch_size=self.batch_size_test, shuffle=False, num_workers=2)
 
-        return trainloader, testloader
+        return trainloader, valloader, testloader
     
     def calculate_mean_std(self,dataset):
         loader = torch.utils.data.DataLoader(dataset, batch_size=500, shuffle=False, num_workers=2)
