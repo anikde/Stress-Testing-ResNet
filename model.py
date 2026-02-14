@@ -78,10 +78,7 @@ class Bottleneck(nn.Module):
         out += self.shortcut(x)
         out = F.relu(out)
         return out
-<<<<<<< HEAD
-=======
-
->>>>>>> 43d344349096f43013d5a591f369da785db9560d
+        
 class ResNet(nn.Module):
     def __init__(self, block, num_blocks, num_classes=10, use_dropout=False):
         super(ResNet, self).__init__()
