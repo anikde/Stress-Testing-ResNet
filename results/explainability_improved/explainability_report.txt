@@ -1,0 +1,64 @@
+======================================================================
+EXPLAINABILITY ANALYSIS REPORT
+======================================================================
+
+TECHNIQUES APPLIED:
+----------------------------------------------------------------------
+1. Grad-CAM
+   Weights each feature map by the global-average-pooled
+   gradient of the target class score. Highlights the
+   spatial regions that most influenced the prediction.
+
+2. Grad-CAM++
+   Extension of Grad-CAM using second-order gradients
+   as weights. Provides better object localisation and
+   handles multiple instances more faithfully.
+
+3. Vanilla Saliency Map
+   Computes |∂score/∂pixel|. Shows which input pixels
+   produce the largest change in the class score.
+   Unlike CAM methods, operates directly in input space.
+
+======================================================================
+FAILURE CASES ANALYSED:
+----------------------------------------------------------------------
+
+Failure 0:
+  Ground Truth : bird
+  Predicted    : frog
+  Confidence   : 98.23%
+  Output files :
+    failure_0_gradcam.png
+    failure_0_gradcampp.png
+    failure_0_saliency.png
+    failure_0_comparison_panel.png
+
+Failure 1:
+  Ground Truth : dog
+  Predicted    : cat
+  Confidence   : 99.65%
+  Output files :
+    failure_1_gradcam.png
+    failure_1_gradcampp.png
+    failure_1_saliency.png
+    failure_1_comparison_panel.png
+
+Failure 2:
+  Ground Truth : ship
+  Predicted    : plane
+  Confidence   : 89.50%
+  Output files :
+    failure_2_gradcam.png
+    failure_2_gradcampp.png
+    failure_2_saliency.png
+    failure_2_comparison_panel.png
+
+======================================================================
+WHAT TO LOOK FOR IN REPORT:
+----------------------------------------------------------------------
+- Does the model focus on the object or the background?
+- Do Grad-CAM and Grad-CAM++ agree on the region?
+- Are saliency hotspots meaningful or scattered noise?
+- Would a human make the same mistake given the highlighted region?
+- Does the improved model (dropout) show better localisation?
+======================================================================
