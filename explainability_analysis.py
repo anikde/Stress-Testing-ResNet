@@ -159,7 +159,7 @@ def _visualise_failure(idx, img_cpu, gt, pred, conf,
     plt.axis('off')
     plt.colorbar(label='Activation', fraction=0.046, pad=0.04)
     plt.tight_layout()
-    plt.savefig(f"{save_dir}/failure_{idx}_gradcam.png", dpi=150)
+    plt.savefig(f"{save_dir}/failure_{idx}_gradcam.png", dpi=100)
     plt.close()
 
     plt.figure(figsize=(5, 5))
@@ -170,7 +170,7 @@ def _visualise_failure(idx, img_cpu, gt, pred, conf,
     plt.axis('off')
     plt.colorbar(label='Activation', fraction=0.046, pad=0.04)
     plt.tight_layout()
-    plt.savefig(f"{save_dir}/failure_{idx}_gradcampp.png", dpi=150)
+    plt.savefig(f"{save_dir}/failure_{idx}_gradcampp.png", dpi=100)
     plt.close()
 
     plt.figure(figsize=(5, 5))
@@ -180,7 +180,7 @@ def _visualise_failure(idx, img_cpu, gt, pred, conf,
     plt.axis('off')
     plt.colorbar(label='|Gradient|', fraction=0.046, pad=0.04)
     plt.tight_layout()
-    plt.savefig(f"{save_dir}/failure_{idx}_saliency.png", dpi=150)
+    plt.savefig(f"{save_dir}/failure_{idx}_saliency.png", dpi=100)
     plt.close()
 
     fig = plt.figure(figsize=(20, 5))
@@ -218,7 +218,7 @@ def _visualise_failure(idx, img_cpu, gt, pred, conf,
 
     plt.tight_layout(rect=[0, 0, 1, 0.93])
     plt.savefig(f"{save_dir}/failure_{idx}_comparison_panel.png",
-                dpi=150, bbox_inches='tight')
+                dpi=100, bbox_inches='tight')
     plt.close()
     print(f"  [Failure {idx}] panel + 3 individual maps saved.")
 
@@ -250,7 +250,7 @@ def _save_summary_grid(all_panels, save_dir):
                  fontsize=15, fontweight='bold', y=1.002)
     plt.tight_layout()
     plt.savefig(f"{save_dir}/all_failures_summary.png",
-                dpi=120, bbox_inches='tight')
+                dpi=100, bbox_inches='tight')
     plt.close()
     print(f"  Summary grid saved → {save_dir}/all_failures_summary.png")
 
