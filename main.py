@@ -72,7 +72,7 @@ def main():
         print(f"  Resumed from epoch {start_epoch}, best acc {engine.best_acc:.2f}%")
 
 
-    early_stopping = EarlyStopping(patience=5, verbose=True, path='./checkpoint/ckpt_baseline_early.pth')
+    early_stopping = EarlyStopping(patience=5, delta=0.01, verbose=True, path='./checkpoint/ckpt_baseline_early.pth')
 
     for epoch in range(start_epoch, start_epoch + EPOCHS):
         engine.train(epoch, trainloader)
