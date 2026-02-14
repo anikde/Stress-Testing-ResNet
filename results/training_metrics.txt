@@ -6,16 +6,16 @@ Total epochs trained : 50
 
 FINAL EPOCH:
   Train Loss : 0.0080
-  Test  Loss : 0.2078
-  Train Acc  : 99.84%
-  Test  Acc  : 94.18%
+  Test  Loss : 0.2043
+  Train Acc  : 99.83%
+  Test  Acc  : 94.22%
 
 BEST TEST PERFORMANCE:
-  Best Test Acc : 94.18%
-  At Epoch      : 50
+  Best Test Acc : 94.23%
+  At Epoch      : 48
 
 OVERFITTING CHECK:
-  Train-Test Gap : 5.66%
+  Train-Test Gap : 5.61%
   Status : Slight overfitting
 
 ============================================================
