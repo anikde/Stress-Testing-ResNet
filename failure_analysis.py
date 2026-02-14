@@ -148,4 +148,8 @@ def run_failure_analysis(model, testloader, device, data_module,
         return []
 
     print(f"\n  {count} failure cases saved -> {save_dir}/")
+<<<<<<< HEAD
     return failures   
+=======
+    return failures   
+>>>>>>> 43d344349096f43013d5a591f369da785db9560d

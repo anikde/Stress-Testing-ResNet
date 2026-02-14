@@ -3,9 +3,17 @@ import argparse
 import numpy as np
 import os
 
+<<<<<<< HEAD
 from data                    import CIFAR10Data
 from model                   import CIFARModel
 from train                   import CIFAR10Engine
+=======
+
+from data                    import CIFAR10Data
+from model                   import CIFARModel
+from train                   import CIFAR10Engine
+from utils                   import EarlyStopping
+>>>>>>> 43d344349096f43013d5a591f369da785db9560d
 from evaluation              import quick_evaluate
 from failure_analysis        import run_failure_analysis
 from explainability_analysis import run_explainability_analysis
@@ -48,12 +56,12 @@ def main():
     print(f"{'='*60}\n")
 
     data_module = CIFAR10Data()
-    trainloader, testloader = data_module.get_loaders()
+    trainloader, valloader, testloader = data_module.get_loaders()
 
     print("=" * 60)
     print(f"STEP 1 — Train Baseline ({args.model})")
     print("=" * 60)
-
+    
     baseline_module = CIFARModel(model_type=args.model, device=device,
                                  use_dropout=False)
     net = baseline_module.get_model()
@@ -68,16 +76,27 @@ def main():
         start_epoch     = ckpt['epoch']
         print(f"  Resumed from epoch {start_epoch}, best acc {engine.best_acc:.2f}%")
 
+
+    early_stopping = EarlyStopping(patience=5, delta=0.01, verbose=True, path='./checkpoint/ckpt_baseline_early.pth')
+
     for epoch in range(start_epoch, start_epoch + EPOCHS):
         engine.train(epoch, trainloader)
-        engine.test(epoch, testloader, ckpt_name='ckpt_baseline.pth')
+        val_loss, val_acc = engine.test(epoch, valloader, ckpt_name='ckpt_baseline.pth')
         engine.scheduler.step()
+
+        early_stopping(val_loss, net)
+        if early_stopping.early_stop:
+            print("Early stopping")
+            break
+            
+    # Load the best model saved by early stopping
+    net.load_state_dict(torch.load('./checkpoint/ckpt_baseline_early.pth'))
 
     engine.visualizer.plot()
     engine.visualizer.save_metrics()
 
     print("\n" + "=" * 60)
-    print("STEP 2 — Evaluate Baseline")
+    print("STEP 2 — Evaluate Baseline (Final Test Set)")
     print("=" * 60)
     quick_evaluate(net, testloader, device, save_dir="results")
 
@@ -115,10 +134,21 @@ def main():
     improved_engine = CIFAR10Engine(improved_net, device, lr=args.lr,
                                     save_dir="results/improved")
 
+
+    early_stopping_improved = EarlyStopping(patience=5, verbose=True, path='./checkpoint/ckpt_improved_early.pth')
+
     for epoch in range(EPOCHS):
         improved_engine.train(epoch, trainloader)
-        improved_engine.test(epoch, testloader, ckpt_name='ckpt_improved.pth')
+        val_loss, val_acc = improved_engine.test(epoch, valloader, ckpt_name='ckpt_improved.pth')
         improved_engine.scheduler.step()
+
+        early_stopping_improved(val_loss, improved_net)
+        if early_stopping_improved.early_stop:
+            print("Early stopping")
+            break
+
+    # Load best improved model
+    improved_net.load_state_dict(torch.load('./checkpoint/ckpt_improved_early.pth'))
 
     improved_engine.visualizer.plot()
     improved_engine.visualizer.save_metrics()

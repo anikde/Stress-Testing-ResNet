@@ -54,7 +54,7 @@ class CIFAR10Engine:
 
             progress_bar(
                 batch_idx, len(trainloader),
-                'Loss: %.3f | Acc: %.3f%% (%d/%d)'
+                'Train Loss: %.3f | Train Acc: %.3f%% (%d/%d)'
                 % (train_loss / (batch_idx + 1),
                    100. * correct / total, correct, total)
             )
@@ -86,7 +86,7 @@ class CIFAR10Engine:
 
                 progress_bar(
                     batch_idx, len(testloader),
-                    'Loss: %.3f | Acc: %.3f%% (%d/%d)'
+                    'Test Loss: %.3f | Test Acc: %.3f%% (%d/%d)'
                     % (test_loss / (batch_idx + 1),
                        100. * correct / total, correct, total)
                 )

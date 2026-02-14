@@ -60,8 +60,7 @@ class Bottleneck(nn.Module):
         self.conv2 = nn.Conv2d(planes, planes, kernel_size=3,
                                stride=stride, padding=1, bias=False)
         self.bn2   = nn.BatchNorm2d(planes)
-        self.conv3 = nn.Conv2d(planes, self.expansion * planes,
-                               kernel_size=1, bias=False)
+        self.conv3 = nn.Conv2d(planes, self.expansion * planes, kernel_size=1, bias=False)
         self.bn3   = nn.BatchNorm2d(self.expansion * planes)
 
         self.shortcut = nn.Sequential()
@@ -79,20 +78,24 @@ class Bottleneck(nn.Module):
         out += self.shortcut(x)
         out = F.relu(out)
         return out
+<<<<<<< HEAD
+=======
+
+>>>>>>> 43d344349096f43013d5a591f369da785db9560d
 class ResNet(nn.Module):
     def __init__(self, block, num_blocks, num_classes=10, use_dropout=False):
         super(ResNet, self).__init__()
         self.in_planes   = 64
         self.use_dropout = use_dropout
 
-        self.conv1  = nn.Conv2d(3, 64, kernel_size=3,
-                                stride=1, padding=1, bias=False)
+        self.conv1  = nn.Conv2d(3, 64, kernel_size=3, stride=1, padding=1, bias=False)
         self.bn1    = nn.BatchNorm2d(64)
         self.layer1 = self._make_layer(block, 64,  num_blocks[0], stride=1)
         self.layer2 = self._make_layer(block, 128, num_blocks[1], stride=2)
         self.layer3 = self._make_layer(block, 256, num_blocks[2], stride=2)
         self.layer4 = self._make_layer(block, 512, num_blocks[3], stride=2)
 
+        # CONSTRAINED IMPROVEMENT: single dropout before classifier
         if use_dropout:
             self.dropout = nn.Dropout(p=0.3)
 
@@ -115,7 +118,7 @@ class ResNet(nn.Module):
         out = F.avg_pool2d(out, 4)
         out = out.view(out.size(0), -1)
         if self.use_dropout:
-            out = self.dropout(out)   # only active in improved model
+            out = self.dropout(out)      # applied only in improved model
         out = self.linear(out)
         return out
 
@@ -136,6 +139,7 @@ def ResNet152(use_dropout=False):
 
 class CIFARModel:
     def __init__(self, model_type='resnet18', device='cuda', use_dropout=False):
+ 
         self.device = device
 
         if model_type == 'resnet18':
@@ -149,12 +153,12 @@ class CIFARModel:
         elif model_type == 'resnet152':
             self.net = ResNet152(use_dropout=use_dropout)
         elif model_type == 'lenet':
-            self.net = Net()
+            self.net = Net()     
         else:
-            self.net = ResNet18(use_dropout=use_dropout)
+            self.net = ResNet18(use_dropout=use_dropout)  # default
 
-        tag = "(+Dropout p=0.3)" if use_dropout else "(Baseline)"
-        print(f"  Model : {model_type} {tag}")
+        tag = "(+Dropout)" if use_dropout else "(Baseline)"
+        print(f"Model: {model_type} {tag}")
 
         self.net = self.net.to(self.device)
         if self.device == 'cuda':
