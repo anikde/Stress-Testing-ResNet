@@ -3,17 +3,11 @@ import argparse
 import numpy as np
 import os
 
-<<<<<<< HEAD
-from data                    import CIFAR10Data
-from model                   import CIFARModel
-from train                   import CIFAR10Engine
-=======
 
 from data                    import CIFAR10Data
 from model                   import CIFARModel
 from train                   import CIFAR10Engine
 from utils                   import EarlyStopping
->>>>>>> 43d344349096f43013d5a591f369da785db9560d
 from evaluation              import quick_evaluate
 from failure_analysis        import run_failure_analysis
 from explainability_analysis import run_explainability_analysis
