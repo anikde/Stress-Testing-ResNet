@@ -1,14 +1,3 @@
-"""
-Main entry point — CIFAR-10 CNN Stress-Testing Assignment
-Runs every required experiment in order:
-  1. Baseline training  (ResNet-18, 50 epochs, standard CrossEntropyLoss)
-  2. Evaluation         (accuracy, precision, recall, F1)
-  3. Failure case discovery  (3 high-confidence wrong predictions)
-  4. Explainability analysis (Grad-CAM, Grad-CAM++, Saliency Maps)
-  5. Constrained improvement — ONE change: Label Smoothing (0.1), retrained
-  6. Comparison: baseline vs improved
-"""
-
 import torch
 import argparse
 import numpy as np
@@ -23,12 +12,10 @@ from explainability_analysis import run_explainability_analysis
 from constraint              import ConstraintComparator
 
 
-# ======================================================================
 SEED    = 42
 EPOCHS  = 50
 CLASSES = ['plane', 'car', 'bird', 'cat', 'deer',
            'dog',   'frog', 'horse', 'ship', 'truck']
-# ======================================================================
 
 
 def set_seed(seed):
@@ -60,16 +47,10 @@ def main():
     print(f"  Device : {device}")
     print(f"{'='*60}\n")
 
-    # ------------------------------------------------------------------
-    # DATA
-    # ------------------------------------------------------------------
     data_module = CIFAR10Data()
     trainloader, testloader = data_module.get_loaders()
 
-    # ------------------------------------------------------------------
-    # STEP 1 — BASELINE TRAINING
-    # Standard CrossEntropyLoss, no dropout, no label smoothing
-    # ------------------------------------------------------------------
+
     print("=" * 60)
     print(f"STEP 1 — Train Baseline ({args.model})")
     print("=" * 60)
@@ -79,7 +60,7 @@ def main():
 
     engine = CIFAR10Engine(
         net, device, lr=args.lr,
-        use_label_smoothing=False,   # baseline: standard loss
+        use_label_smoothing=False,  
         save_dir="results"
     )
 
@@ -99,17 +80,11 @@ def main():
     engine.visualizer.plot()
     engine.visualizer.save_metrics()
 
-    # ------------------------------------------------------------------
-    # STEP 2 — EVALUATE BASELINE
-    # ------------------------------------------------------------------
     print("\n" + "=" * 60)
     print("STEP 2 — Evaluate Baseline")
     print("=" * 60)
     quick_evaluate(net, testloader, device, save_dir="results")
 
-    # ------------------------------------------------------------------
-    # STEP 3 — FAILURE CASE DISCOVERY
-    # ------------------------------------------------------------------
     print("\n" + "=" * 60)
     print("STEP 3 — Failure Case Discovery")
     print("=" * 60)
@@ -118,9 +93,6 @@ def main():
         save_dir="results/failures", num_failures=3
     )
 
-    # ------------------------------------------------------------------
-    # STEP 4 — EXPLAINABILITY (baseline model)
-    # ------------------------------------------------------------------
     print("\n" + "=" * 60)
     print("STEP 4 — Explainability Analysis")
     print("  (Grad-CAM | Grad-CAM++ | Saliency Maps)")
@@ -134,24 +106,18 @@ def main():
     else:
         print("  No failures found — explainability skipped.")
 
-    # ------------------------------------------------------------------
-    # STEP 5 — CONSTRAINED IMPROVEMENT
-    # SINGLE modification: Label Smoothing (epsilon=0.1)
-    # Same architecture, same optimizer, same LR schedule
-    # Only the loss function changes
-    # ------------------------------------------------------------------
     print("\n" + "=" * 60)
     print("STEP 5 — Constrained Improvement (Label Smoothing = 0.1)")
     print("=" * 60)
 
-    set_seed(SEED)   # same seed → fair comparison
+    set_seed(SEED)   
 
     improved_module = CIFARModel(model_type=args.model, device=device)
     improved_net = improved_module.get_model()
 
     improved_engine = CIFAR10Engine(
         improved_net, device, lr=args.lr,
-        use_label_smoothing=True,    # ONLY change: label_smoothing=0.1
+        use_label_smoothing=True,    
         save_dir="results/improved"
     )
 
@@ -163,7 +129,7 @@ def main():
     improved_engine.visualizer.plot()
     improved_engine.visualizer.save_metrics()
 
-    # Explainability on improved model — same failures for comparison
+
     if failures:
         print("\n  Running explainability on improved model (same failures)...")
         run_explainability_analysis(
@@ -171,9 +137,6 @@ def main():
             save_dir="results/explainability_improved"
         )
 
-    # ------------------------------------------------------------------
-    # STEP 6 — COMPARE BASELINE vs IMPROVED
-    # ------------------------------------------------------------------
     print("\n" + "=" * 60)
     print("STEP 6 — Compare Baseline vs Improved")
     print("=" * 60)
@@ -186,9 +149,6 @@ def main():
         save_path="results/constraint_comparison.txt"
     )
 
-    # ------------------------------------------------------------------
-    # SUMMARY
-    # ------------------------------------------------------------------
     print("\n" + "=" * 60)
     print("ALL EXPERIMENTS COMPLETE")
     print("=" * 60)

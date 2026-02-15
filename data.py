@@ -40,11 +40,6 @@ class CIFAR10Data:
         ])
 
     def get_loaders(self):
-        """
-        Returns trainloader and testloader using the FULL official CIFAR-10
-        splits: 50,000 train / 10,000 test.
-        No validation split (assignment requirement: use official splits only).
-        """
         g = torch.Generator()
         g.manual_seed(42)
 

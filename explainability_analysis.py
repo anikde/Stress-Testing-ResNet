@@ -136,7 +136,6 @@ class SaliencyMap:
         self.model.zero_grad()
         output[0, target_class].backward(retain_graph=True)
 
-        # |grad| across colour channels → (H, W)
         saliency = x.grad.data.abs().squeeze(0)          
         saliency, _ = saliency.max(dim=0)               
         return _normalise(saliency.cpu().numpy())
@@ -262,7 +261,6 @@ def run_explainability_analysis(model, failures, data_module,
 
     os.makedirs(save_dir, exist_ok=True)
 
-    # Work with bare model (no DataParallel)
     net = _unwrap(model)
     net.eval()
 

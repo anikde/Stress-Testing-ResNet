@@ -9,13 +9,6 @@ class CIFAR10Engine:
 
     def __init__(self, net, device, lr=0.1, momentum=0.9, weight_decay=5e-4,
                  use_label_smoothing=False, save_dir="results"):
-        """
-        Args:
-            use_label_smoothing : False → baseline (standard CrossEntropyLoss)
-                                  True  → improved (label_smoothing=0.1)
-                                  This is the SINGLE constrained modification.
-            save_dir            : where to save curves and metrics
-        """
         self.net = net
         self.device = device
 

@@ -64,14 +64,12 @@ class ConstraintComparator:
 
         print("\n" + "=" * 70)
         print("CONSTRAINED IMPROVEMENT — COMPARISON")
-        # ── FIXED: was "Dropout (p=0.3)" ──────────────────────────────────
         print("Modification: CrossEntropyLoss(label_smoothing=0.1)")
         print("=" * 70)
 
         print("\n[1/2] Baseline model ...")
         base_res = self._eval_model(self.baseline, testloader)
 
-        # ── FIXED: was "(+ Dropout)" ───────────────────────────────────────
         print("[2/2] Improved model (+ Label Smoothing) ...")
         impr_res = self._eval_model(self.improved, testloader)
 
@@ -144,7 +142,6 @@ class ConstraintComparator:
             f.write("CONSTRAINED IMPROVEMENT — COMPARISON REPORT\n")
             f.write("=" * 70 + "\n\n")
 
-            # ── FIXED: was "Dropout (p=0.3)" ──────────────────────────────
             f.write("MODIFICATION (single change only):\n")
             f.write("  CrossEntropyLoss(label_smoothing=0.1)\n")
             f.write("  No architecture, optimizer, or augmentation changed.\n\n")
@@ -162,7 +159,6 @@ class ConstraintComparator:
                         f"{comparison['improved_per_class'][i]:>8.2f}%  "
                         f"{comparison['per_class_changes'][i]:>+8.2f}%\n")
 
-            # ── FIXED: was "Dropout reduced overfitting" ───────────────────
             f.write("\nANALYSIS:\n")
             chg = comparison['accuracy_change']
             if chg > 0:
