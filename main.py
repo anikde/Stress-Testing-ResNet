@@ -73,10 +73,13 @@ def main():
 
     early_stopping = EarlyStopping(patience=5, delta=0.01, verbose=True, path='./checkpoint/ckpt_baseline_early.pth')
 
+
+    baseline_stopped_epoch = 0
     for epoch in range(start_epoch, start_epoch + EPOCHS):
         engine.train(epoch, trainloader)
         val_loss, val_acc = engine.test(epoch, valloader, ckpt_name='ckpt_baseline.pth')
         engine.scheduler.step()
+        baseline_stopped_epoch = epoch
 
         early_stopping(val_loss, net)
         if early_stopping.early_stop:
@@ -131,10 +134,13 @@ def main():
 
     early_stopping_improved = EarlyStopping(patience=5, verbose=True, path='./checkpoint/ckpt_improved_early.pth')
 
+
+    improved_stopped_epoch = 0
     for epoch in range(EPOCHS):
         improved_engine.train(epoch, trainloader)
         val_loss, val_acc = improved_engine.test(epoch, valloader, ckpt_name='ckpt_improved.pth')
         improved_engine.scheduler.step()
+        improved_stopped_epoch = epoch
 
         early_stopping_improved(val_loss, improved_net)
         if early_stopping_improved.early_stop:
@@ -171,8 +177,10 @@ def main():
     print("=" * 60)
     print(f"  Seed                : {SEED}")
     print(f"  Architecture        : {args.model}")
-    print(f"  Baseline best acc   : {engine.best_acc:.2f}%")
-    print(f"  Improved best acc   : {improved_engine.best_acc:.2f}%")
+
+
+    print(f"  Baseline Test Acc   : {comparison['baseline_accuracy']:.2f}% (Stopped at epoch {baseline_stopped_epoch})")
+    print(f"  Improved Test Acc   : {comparison['improved_accuracy']:.2f}% (Stopped at epoch {improved_stopped_epoch})")
     print(f"\n  Key output files:")
     print(f"    results/loss_curve.png")
     print(f"    results/accuracy_curve.png")
