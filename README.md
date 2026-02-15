@@ -9,7 +9,6 @@ A complete pipeline for training ResNet-18 on CIFAR-10 from scratch, analysing h
 
 | Member | Roll Number | Email |
 |--------|-------------|-------|
-
 | Nilesh Mishra | p25cs0006 | p25cs0006@iitj.ac.in |
 | Anik De | p25cs0001 | p25cs0001@iitj.ac.in |
 | Juhi Chaudhary | p25cs0005 | p25cs0005@iitj.ac.in |
@@ -78,7 +77,7 @@ pip install torch torchvision numpy matplotlib seaborn scikit-learn scipy
 ### One command — full pipeline
 
 ```bash
-python main.py --model resnet18 --lr 0.001
+python main.py --model resnet18 --lr 0.0001
 ```
 
 Runs all 6 steps and saves every output to `results/` and `checkpoint/`.
@@ -88,7 +87,7 @@ Runs all 6 steps and saves every output to `results/` and `checkpoint/`.
 | Flag | Default | Description |
 |------|---------|-------------|
 | `--model` | `resnet18` | Architecture: `resnet18` / `resnet34` / `lenet` |
-| `--lr` | `0.001` | Initial learning rate (Adam) |
+| `--lr` | `0.0001` | Initial learning rate (Adam) |
 | `--resume` | off | Resume baseline from `checkpoint/ckpt_baseline.pth` |
 
 ---
