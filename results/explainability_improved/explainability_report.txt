@@ -24,9 +24,9 @@ FAILURE CASES ANALYSED:
 ----------------------------------------------------------------------
 
 Failure 0:
-  Ground Truth : bird
-  Predicted    : frog
-  Confidence   : 98.23%
+  Ground Truth : deer
+  Predicted    : dog
+  Confidence   : 94.14%
   Output files :
     failure_0_gradcam.png
     failure_0_gradcampp.png
@@ -34,9 +34,9 @@ Failure 0:
     failure_0_comparison_panel.png
 
 Failure 1:
-  Ground Truth : dog
-  Predicted    : cat
-  Confidence   : 99.65%
+  Ground Truth : cat
+  Predicted    : dog
+  Confidence   : 92.82%
   Output files :
     failure_1_gradcam.png
     failure_1_gradcampp.png
@@ -44,9 +44,9 @@ Failure 1:
     failure_1_comparison_panel.png
 
 Failure 2:
-  Ground Truth : ship
-  Predicted    : plane
-  Confidence   : 89.50%
+  Ground Truth : bird
+  Predicted    : dog
+  Confidence   : 95.87%
   Output files :
     failure_2_gradcam.png
     failure_2_gradcampp.png

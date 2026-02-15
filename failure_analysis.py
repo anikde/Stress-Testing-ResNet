@@ -1,4 +1,3 @@
-
 import os
 import numpy as np
 import torch
@@ -107,11 +106,9 @@ def run_failure_analysis(model, testloader, device, data_module,
                         img_cpu.unsqueeze(0)).squeeze(0)
                     img_np = np.clip(img_denorm.numpy().transpose(1, 2, 0), 0, 1)
 
-                    # Raw image file
                     save_image(img_denorm,
                                f"{save_dir}/failure_{count}_img.png")
 
-                    # Annotated image file
                     plt.figure(figsize=(5, 5))
                     plt.imshow(img_np)
                     plt.title(
@@ -148,4 +145,4 @@ def run_failure_analysis(model, testloader, device, data_module,
         return []
 
     print(f"\n  {count} failure cases saved -> {save_dir}/")
-    return failures   
+    return failures  

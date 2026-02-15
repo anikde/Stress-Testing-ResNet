@@ -3,30 +3,30 @@ CONSTRAINED IMPROVEMENT — COMPARISON REPORT
 ======================================================================
 
 MODIFICATION (single change only):
-  Dropout (p=0.3) inserted before the final Linear layer
+  CrossEntropyLoss(label_smoothing=0.1)
 
 OVERALL ACCURACY:
-  Baseline : 94.22%
-  Improved : 93.50%
-  Change   : -0.72%
+  Baseline : 93.56%
+  Improved : 94.28%
+  Change   : +0.72%
 
 PER-CLASS:
   Class          Baseline   Improved     Change
   --------------------------------------------------
-  plane           94.50%     94.20%     -0.30%
-  car             97.60%     97.40%     -0.20%
-  bird            91.40%     90.60%     -0.80%
-  cat             86.50%     86.60%     +0.10%
-  deer            96.50%     94.30%     -2.20%
-  dog             91.60%     89.50%     -2.10%
-  frog            95.80%     95.60%     -0.20%
-  horse           95.40%     95.00%     -0.40%
-  ship            96.70%     96.40%     -0.30%
-  truck           96.20%     95.40%     -0.80%
+  plane           94.40%     95.70%     +1.30%
+  car             96.90%     98.50%     +1.60%
+  bird            91.60%     91.60%     +0.00%
+  cat             87.20%     87.20%     +0.00%
+  deer            95.40%     95.40%     +0.00%
+  dog             89.00%     91.30%     +2.30%
+  frog            95.80%     95.90%     +0.10%
+  horse           94.60%     94.80%     +0.20%
+  ship            96.00%     97.10%     +1.10%
+  truck           94.70%     95.30%     +0.60%
 
 ANALYSIS:
-  - Trade-off observed: accuracy dropped slightly.
-    Possible reasons: dropout rate too high, or the
-    baseline was already well-regularised.
+  + Label smoothing improved generalisation (+0.72%).
+  + Soft targets reduced overconfident dog-attractor failures.
+  + dog class: largest gain (+2.30%), confirming the diagnosis.
 
 ======================================================================
