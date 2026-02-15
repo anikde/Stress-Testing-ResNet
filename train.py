@@ -8,17 +8,17 @@ from visualization import Visualizer
 
 class CIFAR10Engine:
 
-    def __init__(self, net, device, lr=0.1, momentum=0.9,
+    def __init__(self, net, device, lr=0.001, momentum=0.9,
                  weight_decay=5e-4, save_dir="results"):
         self.net    = net
         self.device = device
 
         self.criterion = nn.CrossEntropyLoss()
 
-        self.optimizer = optim.SGD(
+
+        self.optimizer = optim.Adam(
             self.net.parameters(),
             lr=lr,
-            momentum=momentum,
             weight_decay=weight_decay
         )
 
