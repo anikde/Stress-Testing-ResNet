@@ -99,7 +99,7 @@ Runs all 6 steps and saves every output to `results/` and `checkpoint/`.
 Trains ResNet-18 from scratch on a **90/10 split** of the official CIFAR-10 training set (45k Train / 5k Validation).
 
 *   **Optimizer**: Adam
-*   **Learning Rate**: 0.001 (cosine annealing schedule)
+*   **Learning Rate**: 0.0001 (cosine annealing schedule)
 *   **Epochs**: 50 (max)
 *   **Early Stopping**: P=5. Monitors validation loss.
 *   **Checkpoint**: Best validation model saved to `checkpoint/ckpt_baseline_early.pth`.
