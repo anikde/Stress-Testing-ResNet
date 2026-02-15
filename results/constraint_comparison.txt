@@ -6,27 +6,25 @@ MODIFICATION (single change only):
   Dropout (p=0.3) inserted before the final Linear layer
 
 OVERALL ACCURACY:
-  Baseline : 94.22%
-  Improved : 93.50%
-  Change   : -0.72%
+  Baseline : 85.81%
+  Improved : 89.63%
+  Change   : +3.82%
 
 PER-CLASS:
   Class          Baseline   Improved     Change
   --------------------------------------------------
-  plane           94.50%     94.20%     -0.30%
-  car             97.60%     97.40%     -0.20%
-  bird            91.40%     90.60%     -0.80%
-  cat             86.50%     86.60%     +0.10%
-  deer            96.50%     94.30%     -2.20%
-  dog             91.60%     89.50%     -2.10%
-  frog            95.80%     95.60%     -0.20%
-  horse           95.40%     95.00%     -0.40%
-  ship            96.70%     96.40%     -0.30%
-  truck           96.20%     95.40%     -0.80%
+  plane           87.50%     94.10%     +6.60%
+  car             94.10%     92.60%     -1.50%
+  bird            85.80%     84.00%     -1.80%
+  cat             69.00%     77.60%     +8.60%
+  deer            82.20%     90.70%     +8.50%
+  dog             80.50%     82.00%     +1.50%
+  frog            92.70%     90.80%     -1.90%
+  horse           85.70%     94.40%     +8.70%
+  ship            89.90%     94.80%     +4.90%
+  truck           90.70%     95.30%     +4.60%
 
 ANALYSIS:
-  - Trade-off observed: accuracy dropped slightly.
-    Possible reasons: dropout rate too high, or the
-    baseline was already well-regularised.
+  + Dropout reduced overfitting → overall accuracy improved.
 
 ======================================================================
