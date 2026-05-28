@@ -1,4 +1,4 @@
-# Stress-Testing of Convolutional Neural Networks — CIFAR-10
+# Stress-Testing of Convolutional Neural Networks - CIFAR-10
 
 A complete pipeline for training ResNet-18 on CIFAR-10 from scratch, analysing high-confidence failure cases, applying three explainability techniques (Grad-CAM, Grad-CAM++, Saliency Maps), and evaluating a single constrained improvement (Label Smoothing).
 
